@@ -1,5 +1,5 @@
 import { Route } from "@/routes/search";
-import { Button, Flex, Text } from "@mantine/core";
+import { Button, Flex, Grid, SimpleGrid, Text } from "@mantine/core";
 import { usePaginatedQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import ItemCard from "./ItemCard";
@@ -21,11 +21,12 @@ export function SearchPage() {
   }
 
   return <>
-    <Flex gap={20} direction="column">
-      {results.map((item) => <ItemCard key={item._id} itemId={item._id} />)}
+    <SimpleGrid cols={2} >
+      {results.map((item) => 
+      <ItemCard key={item._id} itemId={item._id} />)}
       {status === "CanLoadMore" && (
         <Button onClick={() => loadMore(10)}>Load more</Button>
       )}
-    </Flex>
+    </SimpleGrid>
   </>;
 }

@@ -29,7 +29,7 @@ function ItemSearchInput({ children }: { children: ReactNode }) {
                 leftSection={<IconSearch size={16} />}
                 placeholder="Search"
             />
-            <IconHeart fill='red'/>
+            {/* <IconHeart fill='red'/> */}
         </Group>
         {children}
     </>

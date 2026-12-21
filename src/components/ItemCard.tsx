@@ -1,5 +1,5 @@
 import { convexQuery } from '@convex-dev/react-query'
-import { Card, CardSection, Image, Stack } from '@mantine/core'
+import { Card, CardSection, Image, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { api } from '../../convex/_generated/api'
@@ -19,22 +19,24 @@ export default function ItemCard({ itemId }: { itemId: Id<"items"> }) {
     const { data: imageUrl } = useSuspenseQuery(convexQuery(api.files.get, { fileId: item.imageIds[0] }))
     return <Link
         to="/items/$itemId"
-        params={{ itemId: item._id }}>
-        <Card orientation="horizontal">
-            <CardSection inheritPadding >
-                <Image height={200} src={imageUrl} />
+        params={{ itemId: item._id }} >
+        <Card orientation="vertical" >
+            <CardSection  style={{ position: 'relative' }} >
+                <Image height={200} src={imageUrl}/>
+                <div style={{ position: 'absolute', bottom: 8, right: 8, backgroundColor: 'red', width: 30, height: 30, borderRadius: '50%',  cursor: 'pointer', zIndex: 1 }}>
+                    <IconHeart
+                    onClick={() => doLike({ itemId })}
+                    fill={likeValue ? "red" : ""}
+                />
+                </div>
+                
             </CardSection>
-            <CardSection inheritPadding px="md">
-                <Stack>
-                    <p>{item.title}</p>
-                    <p>{item.price}€</p>
+            <CardSection inheritPadding>
+                <Stack gap={0}>
+                    <Text className="no-underline">{item.title}</Text>
+                    <Text>{item.size && `${item.size} - `}{item.state && `${item.state} - `}{item.price}€</Text>
                 </Stack>
             </CardSection>
-            <IconHeart
-                onClick={() => doLike({ itemId })}
-                fill={likeValue ? "red" : ""}
-                style={{ position: 'absolute', bottom: 8, right: 8, cursor: 'pointer', zIndex: 1 }}
-            />
         </Card>
     </Link>
 }
