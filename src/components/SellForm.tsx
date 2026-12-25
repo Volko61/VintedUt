@@ -1,23 +1,11 @@
-import { Button, Group, NumberInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
+import { Button, Group, MultiSelect, NumberInput, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useMutation } from 'convex/react'
 import { api } from '../../convex/_generated/api'
-import type { Doc, Id } from '../../convex/_generated/dataModel'
+import type { Id } from '../../convex/_generated/dataModel'
+import { BRANDS, CATEGORIES, COLORS, MATERIALS, SIZES, STATE_OPTIONS, type ItemColor, type ItemSize, type ItemState } from '../constants'
 import DropzoneImage from './DropzoneImage'
-
-type ItemState = NonNullable<Doc<'items'>['state']>
-type ItemSize = NonNullable<Doc<'items'>['size']>
-
-const SIZES: ItemSize[] = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']
-
-const STATE_OPTIONS: { value: ItemState; label: string }[] = [
-  { value: 'broken', label: 'Pour pièce' },
-  { value: 'bad', label: 'Mauvais état' },
-  { value: 'okay', label: 'Etat moyen' },
-  { value: 'good', label: 'Bon état' },
-  { value: 'verygood', label: 'Très bon état' },
-]
 
 function SellForm() {
   const createItem = useMutation(api.items.create)
@@ -31,6 +19,10 @@ function SellForm() {
       imageIds: [] as Id<'_storage'>[],
       size: undefined as ItemSize | undefined,
       state: undefined as ItemState | undefined,
+      colors: [] as ItemColor[],
+      category: undefined as string | undefined,
+      brand: undefined as string | undefined,
+      material: undefined as string | undefined,
     },
     validate: {
       title: (value) => (value.trim() ? null : 'Le titre est requis'),
@@ -42,7 +34,10 @@ function SellForm() {
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
-      await createItem(values)
+      await createItem({
+        ...values,
+        colors: values.colors.length > 0 ? values.colors : undefined,
+      })
       notifications.show({ color: 'green', message: 'Annonce publiée !' })
       form.reset()
     } catch (error) {
@@ -56,7 +51,7 @@ function SellForm() {
   return (
     <form onSubmit={handleSubmit}>
       <Stack>
-        <Group>
+        <Group align="flex-start">
           <DropzoneImage
             error={form.errors.imageIds}
             onChange={(imageIds) => form.setFieldValue('imageIds', imageIds)}
@@ -70,11 +65,29 @@ function SellForm() {
               {...form.getInputProps('title')}
             />
             <Select
+              label="Catégorie"
+              placeholder="Choisir"
+              data={CATEGORIES}
+              onChange={(category) => form.setFieldValue('category', category ?? undefined)}
+            />
+            <Select
+              label="Marque"
+              placeholder="Choisir"
+              data={BRANDS}
+              onChange={(brand) => form.setFieldValue('brand', brand ?? undefined)}
+            />
+            <Select
+              label="Matière"
+              placeholder="Choisir"
+              data={MATERIALS}
+              onChange={(material) => form.setFieldValue('material', material ?? undefined)}
+            />
+            <Select
               label="Taille"
               placeholder="XXS"
               data={SIZES}
               onChange={(size) =>
-                form.setFieldValue('size', (size as ItemSize | null) ?? undefined)
+                form.setFieldValue('size', size ?? undefined)
               }
             />
             <Select
@@ -82,7 +95,15 @@ function SellForm() {
               placeholder="Bon état"
               data={STATE_OPTIONS}
               onChange={(state) =>
-                form.setFieldValue('state', (state as ItemState | null) ?? undefined)
+                form.setFieldValue('state', state ?? undefined)
+              }
+            />
+            <MultiSelect
+              label="Couleur"
+              placeholder="Choisir"
+              data={COLORS}
+              onChange={(colors) =>
+                form.setFieldValue('colors', colors)
               }
             />
             <NumberInput
@@ -103,7 +124,8 @@ function SellForm() {
           key={form.key('description')}
           {...form.getInputProps('description')}
         />
-        <Group>
+        <Group justify="space-between">
+          <Button variant="default">Sauvegarder</Button>
           <Button type="submit" loading={form.submitting}>
             Valider
           </Button>

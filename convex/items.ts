@@ -19,6 +19,14 @@ export const search = query({
     paginationOpts: paginationOptsValidator,
     searchString: v.optional(v.string()),
     sort: v.optional(sortValidator),
+    category: v.optional(v.string()),
+    brand: v.optional(v.string()),
+    material: v.optional(v.string()),
+    size: v.optional(sizeValidator),
+    state: v.optional(stateValidator),
+    color: v.optional(colorValidator),
+    minPrice: v.optional(v.number()),
+    maxPrice: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const words = (args.searchString ?? "").toLowerCase().split(/\s+/).filter(Boolean);
@@ -32,7 +40,16 @@ export const search = query({
         : items.order(sort === "oldest" ? "asc" : "desc");
     const matching = sorted.filterWith(async (item) => {
       const title = item.title.toLowerCase();
-      return words.every((word) => title.includes(word));
+      if (!words.every((word) => title.includes(word))) return false;
+      if (args.category && item.category !== args.category) return false;
+      if (args.brand && item.brand !== args.brand) return false;
+      if (args.material && item.material !== args.material) return false;
+      if (args.size && item.size !== args.size) return false;
+      if (args.state && item.state !== args.state) return false;
+      if (args.color && !(item.colors ?? []).includes(args.color)) return false;
+      if (args.minPrice !== undefined && item.price < args.minPrice) return false;
+      if (args.maxPrice !== undefined && item.price > args.maxPrice) return false;
+      return true;
     });
 
     // A short page with isDone=false just means the row limit was hit; the client loads more.
@@ -65,7 +82,10 @@ export const create = mutation({
     imageIds: v.array(v.id("_storage")),
     size: v.optional(sizeValidator),
     colors: v.optional(v.array(colorValidator)),
-    state: v.optional(stateValidator)
+    state: v.optional(stateValidator),
+    category: v.optional(v.string()),
+    brand: v.optional(v.string()),
+    material: v.optional(v.string()),
   },
   returns: v.id("items"),
   handler: async (ctx, args) => {
@@ -90,7 +110,7 @@ export const like = mutation({
       .withIndex("by_item_liker", (q) => q.eq("itemId", args.itemId).eq("likerId", userId)).collect();
 
     if (existing.length > 0) {
-      await Promise.all(existing.map((like) => ctx.db.delete(like._id)));
+      await Promise.all(existing.map((like) => ctx.db.delete("likes", like._id)));
       return false;
     }
 
@@ -113,6 +133,20 @@ export const getLikeValue = query({
     const existing = await ctx.db.query("likes")
       .withIndex("by_item_liker", (q) => q.eq("itemId", args.itemId).eq("likerId", userId)).collect();
     return (existing.length > 0);
+  },
+});
+
+export const listLiked = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await requireUserId(ctx);
+    const likes = await ctx.db
+      .query("likes")
+      .withIndex("by_liker", (q) => q.eq("likerId", userId))
+      .order("desc")
+      .collect();
+    const items = await Promise.all(likes.map((like) => ctx.db.get("items", like.itemId)));
+    return items.filter((item) => item !== null);
   },
 });
 

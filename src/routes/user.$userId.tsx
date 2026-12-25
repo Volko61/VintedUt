@@ -1,12 +1,13 @@
 import ItemCard from '@/components/ItemCard';
 import { convexQuery } from '@convex-dev/react-query';
-import { Avatar, Container, Flex, Group, Rating, Stack, Tabs, Text } from '@mantine/core';
+import { Container, SimpleGrid, Stack, Tabs } from '@mantine/core';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { usePaginatedQuery } from 'convex/react';
+import { usePaginatedQuery, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { Id } from '../../convex/_generated/dataModel';
 import EvalCard from '@/components/EvalCard';
+import { ProfileHeader } from '@/components/ProfileHeader';
 
 export const Route = createFileRoute('/user/$userId')({
   component: RouteComponent,
@@ -17,57 +18,52 @@ function RouteComponent() {
   const userId = userIdRaw as Id<"users">;
   const { data: user } = useSuspenseQuery(convexQuery(api.users.read, { id: userId }))
   if (user == null) throw Error("Cannot find the seller")
-  let avatarUrl = null
-  if (user.image != null) {
-    const { data: imageUrl } = useSuspenseQuery(convexQuery(api.files.get, { fileId: (user.image || '') as Id<"_storage"> }))
-    avatarUrl = imageUrl
-  }
+  const avatarUrl = useQuery(
+    api.files.get,
+    user.image ? { fileId: user.image as Id<"_storage"> } : "skip",
+  )
   const { data: averageEval } = useSuspenseQuery(
     convexQuery(api.users.getEvalAverageAboutUser, { userId }),
   );
   const { data: evals } = useSuspenseQuery(
     convexQuery(api.users.getEvalsAboutUser, { userId }),
   );
-  const { results: items, status, loadMore } = usePaginatedQuery(
+  const { results: items } = usePaginatedQuery(
     api.items.listOfUser,
     { userId },
     { initialNumItems: 10 },
   )
-  return <Container>
-    <Group>
-      <Avatar src={avatarUrl} />
-      <Stack>
-        <Text>{user.name}</Text>
-        <Group>
-          <Rating value={averageEval.average} readOnly />
-          <Text>{averageEval.numberOfReviews} reviews</Text>
-        </Group>
-      </Stack>
-    </Group>
-    <Tabs>
+  return <Container size="lg">
+    <ProfileHeader
+      name={user.name}
+      image={avatarUrl}
+      average={averageEval.average}
+      numberOfReviews={averageEval.numberOfReviews}
+    />
+    <Tabs defaultValue="items" mt="lg">
       <Tabs.List>
         <Tabs.Tab value="items">
           Annonces
         </Tabs.Tab>
         <Tabs.Tab value="evaluations">
-          Evaluations
+          Évaluations
         </Tabs.Tab>
       </Tabs.List>
 
-      <Tabs.Panel value="items">
-        <Flex gap={20} mb={20} direction={"column"}>
+      <Tabs.Panel value="items" pt="md">
+        <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
           {items.map((item) => {
-            return <ItemCard itemId={item._id} />
+            return <ItemCard key={item._id} itemId={item._id} />
           })}
-        </Flex>
+        </SimpleGrid>
       </Tabs.Panel>
 
-      <Tabs.Panel value="evaluations">
-        <Flex gap={20} mb={20} direction={"column"}>
+      <Tabs.Panel value="evaluations" pt="md">
+        <Stack gap="sm">
           {evals.map((evaluation) => {
-            return <EvalCard evalId={evaluation._id} />
+            return <EvalCard key={evaluation._id} evalId={evaluation._id} />
           })}
-        </Flex>
+        </Stack>
       </Tabs.Panel>
     </Tabs>
   </Container>

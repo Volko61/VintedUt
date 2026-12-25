@@ -11,10 +11,12 @@ import { Rules, wrapDatabaseWriter } from "convex-helpers/server/rowLevelSecurit
 import { DataModel, Id } from "./_generated/dataModel";
 
 export const listMine = query({
+  args: {},
   handler: async (ctx) => {
     const userId = await requireUserId(ctx);
     return ctx.db
       .query("conversations")
+      // eslint-disable-next-line @convex-dev/no-filter-in-query
       .filter((q) =>
         q.or(q.eq(q.field("seller"), userId), q.eq(q.field("buyer"), userId)),
       )
@@ -75,6 +77,7 @@ export const createConversation = mutation({
     const existing = await ctx.db
       .query("conversations")
       .withIndex("by_item", (q) => q.eq("itemId", itemId))
+      // eslint-disable-next-line @convex-dev/no-filter-in-query
       .filter((q) => q.eq(q.field("buyer"), userId))
       .first();
 
@@ -107,7 +110,7 @@ async function sendMessage(
       kind: "newMessage",
       data: {
         content,
-        href: "/messages/",
+        href: `/messages/${conversationId}`,
       },
     });
   }

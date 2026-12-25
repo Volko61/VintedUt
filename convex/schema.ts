@@ -53,6 +53,9 @@ export default defineSchema({
     size: v.optional(sizeValidator),
     state: v.optional(stateValidator),
     colors: v.optional(v.array(colorValidator)),
+    category: v.optional(v.string()),
+    brand: v.optional(v.string()),
+    material: v.optional(v.string()),
     price: v.number(),
   })
     .index("by_author", ["authorId"])
@@ -68,7 +71,8 @@ export default defineSchema({
     likerId: v.id("users")
   })
   .index("by_item", ["itemId"])
-  .index("by_item_liker", ["itemId", "likerId"]),
+  .index("by_item_liker", ["itemId", "likerId"])
+  .index("by_liker", ["likerId"]),
   evaluations: defineTable({
     authorId: v.id("users"),
     aboutUserId: v.id("users"),

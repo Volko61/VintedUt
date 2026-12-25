@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { Avatar, Container } from '@mantine/core';
+import { Avatar, Card, Group, Stack, Text } from '@mantine/core';
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { convexQuery } from '@convex-dev/react-query';
+import { useQuery } from 'convex/react';
 import { Id } from '../../convex/_generated/dataModel';
 
 export type Conversation = FunctionReturnType<typeof api.conversations.listMine>[number];
@@ -22,22 +23,30 @@ function ConversationItem({ conversation }: { conversation: Conversation }) {
     if (buyer == null) throw Error("Cannot find the buyer")
     if (item == null) throw Error("Cannot find the item")
     const otherPerson = me._id === seller._id ? buyer : seller
-    let avatarUrl = null
-    if (otherPerson.image != null) {
-        const { data: imageUrl } = useSuspenseQuery(convexQuery(api.files.get, { fileId: (otherPerson.image || '') as Id<"_storage"> }))
-        avatarUrl = imageUrl
-    }
+    const avatarUrl = useQuery(
+        api.files.get,
+        otherPerson.image ? { fileId: otherPerson.image as Id<"_storage"> } : "skip",
+    )
     return (
         <Link
             to="/messages/$conversationId"
             params={{ conversationId: conversation._id }}
+            style={{ textDecoration: 'none', color: 'inherit' }}
         >
-            <Avatar src={avatarUrl} alt={otherPerson.name} />
-            <Container>
-                <p>{item.title}</p>
-                <p>{latestMessage?.content}</p>
-            </Container>
-            <p>{latestMessage?._creationTime}</p>
+            <Card withBorder padding="sm" radius="md">
+                <Group wrap="nowrap">
+                    <Avatar src={avatarUrl} alt={otherPerson.name} radius="xl" />
+                    <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                        <Group justify="space-between" wrap="nowrap">
+                            <Text fw={600} size="sm">{otherPerson.name}</Text>
+                            <Text size="xs" c="dimmed">
+                                {new Date(latestMessage?._creationTime ?? conversation._creationTime).toLocaleDateString('fr-FR')}
+                            </Text>
+                        </Group>
+                        <Text size="sm" c="dimmed" lineClamp={1}>{latestMessage?.content}</Text>
+                    </Stack>
+                </Group>
+            </Card>
         </Link>
     )
 }

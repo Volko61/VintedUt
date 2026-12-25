@@ -11,7 +11,21 @@
     "me": "Me",
     "language": "Language",
     "theme": "Theme",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "favorites": "Favorites",
+    "notifications": "Notifications"
+  },
+  "filters": {
+    "title": "Filters",
+    "category": "Category",
+    "size": "Size",
+    "brand": "Brand",
+    "color": "Color",
+    "material": "Material",
+    "state": "Condition",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "reset": "Reset"
   },
   "pages": {
     "sell": {
@@ -31,7 +45,8 @@
     },
     "me": {
       "title": "My profile",
-      "description": "Manage your listings, orders and account settings."
+      "description": "Manage your listings, orders and account settings.",
+      "myProfile": "My profile"
     }
   },
   "notFound": {

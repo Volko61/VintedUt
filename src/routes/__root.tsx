@@ -4,8 +4,9 @@ import { Authenticated, Unauthenticated } from "convex/react";
 import { useTranslation } from "react-i18next";
 
 import { BottomNav } from "../components/BottomNav";
+import { Header } from "../components/Header";
 import { SignInForm } from "../components/SignInForm";
-import ItemSearchInput from "@/components/ItemSearchInput";
+import { DEFAULT_SEARCH } from "../constants";
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -15,22 +16,28 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <AppShell
+      header={{ height: 60 }}
       footer={{ height: "calc(4rem + env(safe-area-inset-bottom, 0px))" }}
       padding="md"
       styles={{
+        header: {
+          borderBottom: "1px solid var(--mantine-color-default-border)",
+        },
         footer: {
           borderTop: "1px solid var(--mantine-color-default-border)",
         },
       }}
     >
       <Authenticated>
+        <AppShell.Header>
+          <Header />
+        </AppShell.Header>
+
         <AppShell.Main>
-          <ItemSearchInput>
-            <Outlet />
-          </ItemSearchInput>
+          <Outlet />
         </AppShell.Main>
 
-        <AppShell.Footer>
+        <AppShell.Footer hiddenFrom="sm">
           <BottomNav />
         </AppShell.Footer>
       </Authenticated>
@@ -52,7 +59,7 @@ function NotFound() {
         <Text c="dimmed">{t("notFound.description")}</Text>
         <Link
           to="/search"
-          search={{ filter: "", query: "", sort: "newest" }}
+          search={DEFAULT_SEARCH}
           style={{ color: "var(--mantine-primary-color-filled)" }}
         >
           {t("notFound.back")}

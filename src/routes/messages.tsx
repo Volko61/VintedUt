@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
+import { Stack } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../../convex/_generated/api";
@@ -31,11 +32,13 @@ function MessagesPage() {
 
   return (
     <>
-      {getMine.map((conversation) => {
-        return (
-          <ConversationItem key={conversation._id} conversation={conversation} />
-        );
-      })}
+      <Stack gap="sm">
+        {getMine.map((conversation) => {
+          return (
+            <ConversationItem key={conversation._id} conversation={conversation} />
+          );
+        })}
+      </Stack>
       <Outlet />
     </>
   );

@@ -35,7 +35,9 @@ export default function DropzoneImage({ onChange, maxFiles, error }: DropzoneIma
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [uploading, setUploading] = useState(false);
   const imagesRef = useRef(images);
-  imagesRef.current = images;
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
 
   // Release object URLs on unmount.
   useEffect(
@@ -95,7 +97,7 @@ export default function DropzoneImage({ onChange, maxFiles, error }: DropzoneIma
   return (
     <>
       <Dropzone
-        onDrop={handleDrop}
+        onDrop={(files) => void handleDrop(files)}
         onReject={handleReject}
         maxSize={MAX_SIZE}
         accept={IMAGE_MIME_TYPE}

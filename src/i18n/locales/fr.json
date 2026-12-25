@@ -11,7 +11,21 @@
     "me": "Profil",
     "language": "Langue",
     "theme": "Thème",
-    "signOut": "Déconnexion"
+    "signOut": "Déconnexion",
+    "favorites": "Favoris",
+    "notifications": "Notifications"
+  },
+  "filters": {
+    "title": "Filtres",
+    "category": "Catégorie",
+    "size": "Taille",
+    "brand": "Marque",
+    "color": "Couleur",
+    "material": "Matière",
+    "state": "État",
+    "minPrice": "Prix min",
+    "maxPrice": "Prix max",
+    "reset": "Réinitialiser"
   },
   "pages": {
     "sell": {
@@ -31,7 +45,8 @@
     },
     "me": {
       "title": "Mon profil",
-      "description": "Gérez vos annonces, vos commandes et les paramètres de votre compte."
+      "description": "Gérez vos annonces, vos commandes et les paramètres de votre compte.",
+      "myProfile": "Mon profil"
     }
   },
   "notFound": {

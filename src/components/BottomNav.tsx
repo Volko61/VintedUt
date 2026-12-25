@@ -7,6 +7,7 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
+import { DEFAULT_SEARCH } from "../constants";
 import { NavLink } from "./NavLink";
 
 /**
@@ -31,6 +32,7 @@ export function BottomNav() {
     >
       <NavLink
         to="/search"
+        search={DEFAULT_SEARCH}
         icon={<IconSearch size={22} />}
         label={t("nav.search")}
       />

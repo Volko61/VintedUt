@@ -1,11 +1,12 @@
 import { convexQuery } from '@convex-dev/react-query'
-import { Card, CardSection, Image, Stack, Text } from '@mantine/core'
+import { ActionIcon, Card, CardSection, Image, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { api } from '../../convex/_generated/api'
 import { Id } from '../../convex/_generated/dataModel'
 import { useMutation } from 'convex/react'
 import { IconHeart } from '@tabler/icons-react'
+import { STATE_LABELS } from '../constants'
 
 export default function ItemCard({ itemId }: { itemId: Id<"items"> }) {
     const { data: item } = useSuspenseQuery(convexQuery(api.items.read, { id: itemId }))
@@ -19,22 +20,36 @@ export default function ItemCard({ itemId }: { itemId: Id<"items"> }) {
     const { data: imageUrl } = useSuspenseQuery(convexQuery(api.files.get, { fileId: item.imageIds[0] }))
     return <Link
         to="/items/$itemId"
-        params={{ itemId: item._id }} >
-        <Card orientation="vertical" >
-            <CardSection  style={{ position: 'relative' }} >
-                <Image height={200} src={imageUrl}/>
-                <div style={{ position: 'absolute', bottom: 8, right: 8, backgroundColor: 'red', width: 30, height: 30, borderRadius: '50%',  cursor: 'pointer', zIndex: 1 }}>
-                    <IconHeart
-                    onClick={() => doLike({ itemId })}
-                    fill={likeValue ? "red" : ""}
-                />
-                </div>
-                
+        params={{ itemId: item._id }}
+        style={{ textDecoration: 'none', color: 'inherit' }}>
+        <Card padding="xs" radius="md">
+            <CardSection style={{ position: 'relative' }}>
+                <Image height={200} src={imageUrl} radius="md" fit="cover" />
+                <ActionIcon
+                    variant="white"
+                    color="gray"
+                    radius="xl"
+                    size="md"
+                    pos="absolute"
+                    bottom={8}
+                    right={8}
+                    aria-label="Favori"
+                    onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        void doLike({ itemId })
+                    }}
+                >
+                    <IconHeart size={16} fill={likeValue ? "red" : "none"} color={likeValue ? "red" : "currentColor"} />
+                </ActionIcon>
             </CardSection>
-            <CardSection inheritPadding>
-                <Stack gap={0}>
-                    <Text className="no-underline">{item.title}</Text>
-                    <Text>{item.size && `${item.size} - `}{item.state && `${item.state} - `}{item.price}€</Text>
+            <CardSection inheritPadding pt="xs">
+                <Stack gap={2}>
+                    <Text size="sm" fw={500} lineClamp={1}>{item.title}</Text>
+                    <Text size="xs" c="dimmed">
+                        {[item.size, item.state && STATE_LABELS[item.state]].filter(Boolean).join(', ')}
+                    </Text>
+                    <Text size="sm" fw={700}>{item.price}€</Text>
                 </Stack>
             </CardSection>
         </Card>
