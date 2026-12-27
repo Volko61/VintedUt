@@ -15,11 +15,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
-import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as ItemsItemIdRouteImport } from './routes/items.$itemId'
 import { Route as MessagesConversationIdRouteImport } from './routes/messages.$conversationId'
 import { Route as UserUserIdRouteImport } from './routes/user.$userId'
@@ -54,11 +52,6 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrdersRoute = OrdersRouteImport.update({
-  id: '/orders',
-  path: '/orders',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -72,11 +65,6 @@ const SellRoute = SellRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WalletRoute = WalletRouteImport.update({
-  id: '/wallet',
-  path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemsItemIdRoute = ItemsItemIdRouteImport.update({
@@ -102,11 +90,9 @@ export interface FileRoutesByFullPath {
   '/me': typeof MeRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
-  '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/settings': typeof SettingsRoute
-  '/wallet': typeof WalletRoute
   '/items/$itemId': typeof ItemsItemIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/user/$userId': typeof UserUserIdRoute
@@ -118,11 +104,9 @@ export interface FileRoutesByTo {
   '/me': typeof MeRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
-  '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/settings': typeof SettingsRoute
-  '/wallet': typeof WalletRoute
   '/items/$itemId': typeof ItemsItemIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/user/$userId': typeof UserUserIdRoute
@@ -135,11 +119,9 @@ export interface FileRoutesById {
   '/me': typeof MeRoute
   '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRoute
-  '/orders': typeof OrdersRoute
   '/search': typeof SearchRoute
   '/sell': typeof SellRoute
   '/settings': typeof SettingsRoute
-  '/wallet': typeof WalletRoute
   '/items/$itemId': typeof ItemsItemIdRoute
   '/messages/$conversationId': typeof MessagesConversationIdRoute
   '/user/$userId': typeof UserUserIdRoute
@@ -153,11 +135,9 @@ export interface FileRouteTypes {
     | '/me'
     | '/messages'
     | '/notifications'
-    | '/orders'
     | '/search'
     | '/sell'
     | '/settings'
-    | '/wallet'
     | '/items/$itemId'
     | '/messages/$conversationId'
     | '/user/$userId'
@@ -169,11 +149,9 @@ export interface FileRouteTypes {
     | '/me'
     | '/messages'
     | '/notifications'
-    | '/orders'
     | '/search'
     | '/sell'
     | '/settings'
-    | '/wallet'
     | '/items/$itemId'
     | '/messages/$conversationId'
     | '/user/$userId'
@@ -185,11 +163,9 @@ export interface FileRouteTypes {
     | '/me'
     | '/messages'
     | '/notifications'
-    | '/orders'
     | '/search'
     | '/sell'
     | '/settings'
-    | '/wallet'
     | '/items/$itemId'
     | '/messages/$conversationId'
     | '/user/$userId'
@@ -202,11 +178,9 @@ export interface RootRouteChildren {
   MeRoute: typeof MeRoute
   MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRoute
-  OrdersRoute: typeof OrdersRoute
   SearchRoute: typeof SearchRoute
   SellRoute: typeof SellRoute
   SettingsRoute: typeof SettingsRoute
-  WalletRoute: typeof WalletRoute
   ItemsItemIdRoute: typeof ItemsItemIdRoute
   UserUserIdRoute: typeof UserUserIdRoute
 }
@@ -255,13 +229,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/orders': {
-      id: '/orders'
-      path: '/orders'
-      fullPath: '/orders'
-      preLoaderRoute: typeof OrdersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -281,13 +248,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/wallet': {
-      id: '/wallet'
-      path: '/wallet'
-      fullPath: '/wallet'
-      preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/items/$itemId': {
@@ -333,11 +293,9 @@ const rootRouteChildren: RootRouteChildren = {
   MeRoute: MeRoute,
   MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRoute,
-  OrdersRoute: OrdersRoute,
   SearchRoute: SearchRoute,
   SellRoute: SellRoute,
   SettingsRoute: SettingsRoute,
-  WalletRoute: WalletRoute,
   ItemsItemIdRoute: ItemsItemIdRoute,
   UserUserIdRoute: UserUserIdRoute,
 }

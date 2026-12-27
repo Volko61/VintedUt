@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { ThemePicker } from "@/components/ThemePicker";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { Button, Card, Modal, Stack, Text } from "@mantine/core";
-import { IconLogout, IconTrash } from "@tabler/icons-react";
+import { Button, Card, Group, Modal, Stack, Text } from "@mantine/core";
+import { IconBell, IconChevronRight, IconHeart, IconLogout, IconSettings, IconTrash, IconUser } from "@tabler/icons-react";
 import { useMutation } from "convex/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { convexQuery } from "@convex-dev/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ProfileHeader } from "../components/ProfileHeader";
 import { api } from "../../convex/_generated/api";
@@ -17,6 +17,24 @@ import { api } from "../../convex/_generated/api";
 export const Route = createFileRoute("/me")({
   component: MePage,
 });
+
+function MenuLink({ to, icon, label, params }: { to: string; icon: ReactNode; label: string; params?: Record<string, string> }) {
+  return (
+    <Link
+      to={to}
+      params={params}
+      style={{ textDecoration: "none", color: "inherit" }}
+    >
+      <Group justify="space-between" py={6}>
+        <Group gap="sm">
+          {icon}
+          <Text fw={500}>{label}</Text>
+        </Group>
+        <IconChevronRight size={18} color="var(--mantine-color-dimmed)" />
+      </Group>
+    </Link>
+  );
+}
 
 function MePage() {
   const { t } = useTranslation();
@@ -39,50 +57,40 @@ function MePage() {
 
       <Card withBorder padding="md" radius="md">
         <Stack gap="xs">
-          <Link
+          <MenuLink
             to="/user/$userId"
             params={{ userId: me._id }}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <Text fw={500}>{t("pages.me.myProfile")}</Text>
-          </Link>
-          <Link
-            to="/orders"
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <Text fw={500}>Mes commandes</Text>
-          </Link>
-          <Link
-            to="/wallet"
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <Text fw={500}>Porte-monnaie</Text>
-          </Link>
-          <Link
-            to="/settings"
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <Text fw={500}>Paramètres</Text>
-          </Link>
-          <LanguagePicker />
-          <ThemePicker />
-          <Button
-            variant="light"
-            leftSection={<IconLogout size={22} />}
-            onClick={() => void signOut()}
-          >
-            {t("nav.signOut")}
-          </Button>
-          <Button
-            variant="light"
-            color="red"
-            leftSection={<IconTrash size={22} />}
-            onClick={() => setConfirmDelete(true)}
-          >
-            Supprimer mon compte
-          </Button>
+            icon={<IconUser size={20} />}
+            label={t("pages.me.myProfile")}
+          />
+          <MenuLink to="/favorites" icon={<IconHeart size={20} />} label={t("nav.favorites")} />
+          <MenuLink to="/notifications" icon={<IconBell size={20} />} label={t("nav.notifications")} />
+          <MenuLink to="/settings" icon={<IconSettings size={20} />} label="Paramètres" />
         </Stack>
       </Card>
+
+      <Card withBorder padding="md" radius="md">
+        <Stack gap="xs">
+          <LanguagePicker />
+          <ThemePicker />
+        </Stack>
+      </Card>
+
+      <Button
+        variant="light"
+        leftSection={<IconLogout size={22} />}
+        onClick={() => void signOut()}
+      >
+        {t("nav.signOut")}
+      </Button>
+      <Button
+        variant="light"
+        color="red"
+        leftSection={<IconTrash size={22} />}
+        onClick={() => setConfirmDelete(true)}
+      >
+        Supprimer mon compte
+      </Button>
 
       <Modal
         opened={confirmDelete}
@@ -93,8 +101,7 @@ function MePage() {
         <Stack>
           <Text size="sm">
             La suppression du compte conduit à la perte de mes données
-            (porte-monnaie, annonces, messages) et est égale à un agent sur
-            pay-UTC.
+            (annonces, messages) et est égale à un agent sur pay-UTC.
           </Text>
           <Stack gap="xs">
             <Button variant="default" onClick={() => setConfirmDelete(false)}>

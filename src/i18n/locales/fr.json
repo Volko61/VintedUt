@@ -25,7 +25,14 @@
     "state": "État",
     "minPrice": "Prix min",
     "maxPrice": "Prix max",
+    "all": "Toutes",
     "reset": "Réinitialiser"
+  },
+  "sort": {
+    "label": "Trier",
+    "newest": "Plus récents",
+    "oldest": "Plus anciens",
+    "price": "Prix croissant"
   },
   "pages": {
     "sell": {

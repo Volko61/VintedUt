@@ -20,10 +20,10 @@ export function FiltersBar() {
   };
 
   return (
-    <Group gap="xs" align="flex-end" wrap="wrap">
+    <Group gap="sm" align="flex-end" wrap="wrap">
       <Select
         label={t("filters.category")}
-        placeholder="Toutes"
+        placeholder={t("filters.all")}
         data={CATEGORIES}
         clearable
         w={160}
@@ -32,7 +32,7 @@ export function FiltersBar() {
       />
       <Select
         label={t("filters.size")}
-        placeholder="Toutes"
+        placeholder={t("filters.all")}
         data={SIZES}
         clearable
         w={110}
@@ -41,7 +41,7 @@ export function FiltersBar() {
       />
       <Select
         label={t("filters.brand")}
-        placeholder="Toutes"
+        placeholder={t("filters.all")}
         data={BRANDS}
         clearable
         w={150}
@@ -50,7 +50,7 @@ export function FiltersBar() {
       />
       <Select
         label={t("filters.color")}
-        placeholder="Toutes"
+        placeholder={t("filters.all")}
         data={COLORS}
         clearable
         w={140}
@@ -59,7 +59,7 @@ export function FiltersBar() {
       />
       <Select
         label={t("filters.material")}
-        placeholder="Toutes"
+        placeholder={t("filters.all")}
         data={MATERIALS}
         clearable
         w={150}
@@ -68,7 +68,7 @@ export function FiltersBar() {
       />
       <Select
         label={t("filters.state")}
-        placeholder="Tous"
+        placeholder={t("filters.all")}
         data={STATE_OPTIONS}
         clearable
         w={150}

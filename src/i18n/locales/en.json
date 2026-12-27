@@ -25,7 +25,14 @@
     "state": "Condition",
     "minPrice": "Min price",
     "maxPrice": "Max price",
+    "all": "All",
     "reset": "Reset"
+  },
+  "sort": {
+    "label": "Sort",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "price": "Lowest price"
   },
   "pages": {
     "sell": {

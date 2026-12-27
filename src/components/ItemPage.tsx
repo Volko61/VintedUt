@@ -1,6 +1,6 @@
 import { convexQuery } from '@convex-dev/react-query';
 import { Carousel } from '@mantine/carousel';
-import { ActionIcon, Avatar, Button, Group, Modal, NumberInput, Rating, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, Rating, Stack, Text, Title } from '@mantine/core';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { api } from '../../convex/_generated/api';
@@ -10,6 +10,8 @@ import { IconHeart } from '@tabler/icons-react';
 import { useMutation } from 'convex/react';
 import { useState } from 'react';
 import { STATE_LABELS } from '../constants';
+import { OfferModal } from './OfferModal';
+import { UserAvatar } from './UserAvatar';
 
 function ItemPage({ itemId }: { itemId: Id<"items"> }) {
     const { data: item } = useSuspenseQuery(
@@ -24,7 +26,7 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
     const createConversation = useMutation(api.conversations.createConversation);
     const navigate = useNavigate();
     const [offerOpen, setOfferOpen] = useState(false);
-    const [offerPrice, setOfferPrice] = useState<number>(item?.price ?? 0);
+    const [sending, setSending] = useState(false);
 
     if (!item) throw new Error(`Item ${itemId} not found`)
 
@@ -35,6 +37,15 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
     const { data: averageEval } = useSuspenseQuery(
         convexQuery(api.users.getEvalAverageAboutUser, { userId: item.authorId }),
     );
+
+    const openConversation = async (content: string) => {
+        const conversationId = await createConversation({ content, itemId });
+        await navigate({
+            to: '/messages/$conversationId',
+            params: { conversationId },
+        });
+    };
+
     return (
         <Stack gap="lg">
             <Group align="flex-start" gap="xl" wrap="wrap">
@@ -107,6 +118,24 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
                                 ))}
                             </Group>
                         )}
+                        {item.category && (
+                            <Group gap="xs">
+                                <Text fw={600} size="sm">Catégorie</Text>
+                                <Badge variant="light">{item.category}</Badge>
+                            </Group>
+                        )}
+                        {item.brand && (
+                            <Group gap="xs">
+                                <Text fw={600} size="sm">Marque</Text>
+                                <Text size="sm">{item.brand}</Text>
+                            </Group>
+                        )}
+                        {item.material && (
+                            <Group gap="xs">
+                                <Text fw={600} size="sm">Matière</Text>
+                                <Text size="sm">{item.material}</Text>
+                            </Group>
+                        )}
                     </Stack>
 
                     <Link
@@ -115,7 +144,7 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
                         style={{ textDecoration: 'none', color: 'inherit' }}
                     >
                         <Group>
-                            <Avatar src={seller.image} radius="xl" />
+                            <UserAvatar image={seller.image} radius="xl" />
                             <Stack gap={0}>
                                 <Text fw={600}>{seller.name}</Text>
                                 <Group gap="xs">
@@ -129,15 +158,7 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
                     <Group grow mt="sm">
                         <Button
                             variant="light"
-                            onClick={() => {
-                                void (async () => {
-                                    const conversationId = await createConversation({ content: "hi", itemId });
-                                    await navigate({
-                                        to: '/messages/$conversationId',
-                                        params: { conversationId },
-                                    });
-                                })();
-                            }}
+                            onClick={() => void openConversation("Bonjour !")}
                         >
                             Message
                         </Button>
@@ -146,47 +167,20 @@ function ItemPage({ itemId }: { itemId: Id<"items"> }) {
                 </Stack>
             </Group>
 
-            <Modal
+            <OfferModal
                 opened={offerOpen}
                 onClose={() => setOfferOpen(false)}
-                title="Faire une offre"
-                centered
-            >
-                <Stack>
-                    <Text size="sm" c="dimmed">
-                        {item.title} — {item.price}€
-                    </Text>
-                    <NumberInput
-                        label="Nouveau prix"
-                        min={0}
-                        decimalScale={2}
-                        value={offerPrice}
-                        onChange={(value) => setOfferPrice(Number(value) || 0)}
-                    />
-                    <Group grow>
-                        <Button variant="default" onClick={() => setOfferOpen(false)}>
-                            Refuser
-                        </Button>
-                        <Button
-                            onClick={() => {
-                                void (async () => {
-                                    const conversationId = await createConversation({
-                                        content: `Faire une offre : ${offerPrice}€`,
-                                        itemId,
-                                    });
-                                    setOfferOpen(false);
-                                    await navigate({
-                                        to: '/messages/$conversationId',
-                                        params: { conversationId },
-                                    });
-                                })();
-                            }}
-                        >
-                            Valider
-                        </Button>
-                    </Group>
-                </Stack>
-            </Modal>
+                title={item.title}
+                currentPrice={item.price}
+                loading={sending}
+                onSubmit={(price) => {
+                    setSending(true);
+                    void openConversation(`Faire une offre : ${price}€`).finally(() => {
+                        setSending(false);
+                        setOfferOpen(false);
+                    });
+                }}
+            />
         </Stack>
     )
 }

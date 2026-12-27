@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Center, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useQuery } from "convex/react";
 
 import { api } from "../../convex/_generated/api";
@@ -16,7 +16,9 @@ function FavoritesPage() {
     <Stack gap="md">
       <Title order={2}>Articles favoris</Title>
       {items === undefined ? null : items.length === 0 ? (
-        <Text c="dimmed">Aucun article favori pour le moment.</Text>
+        <Center py="xl">
+          <Text c="dimmed">Aucun article favori pour le moment.</Text>
+        </Center>
       ) : (
         <SimpleGrid cols={{ base: 2, sm: 3, md: 4, lg: 5 }} spacing="sm">
           {items.map((item) => (

@@ -1,11 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { Avatar, Card, Group, Stack, Text } from '@mantine/core';
+import { Card, Group, Stack, Text } from '@mantine/core';
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../convex/_generated/api";
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { convexQuery } from '@convex-dev/react-query';
-import { useQuery } from 'convex/react';
-import { Id } from '../../convex/_generated/dataModel';
+import { UserAvatar } from './UserAvatar';
 
 export type Conversation = FunctionReturnType<typeof api.conversations.listMine>[number];
 
@@ -23,10 +22,6 @@ function ConversationItem({ conversation }: { conversation: Conversation }) {
     if (buyer == null) throw Error("Cannot find the buyer")
     if (item == null) throw Error("Cannot find the item")
     const otherPerson = me._id === seller._id ? buyer : seller
-    const avatarUrl = useQuery(
-        api.files.get,
-        otherPerson.image ? { fileId: otherPerson.image as Id<"_storage"> } : "skip",
-    )
     return (
         <Link
             to="/messages/$conversationId"
@@ -35,7 +30,7 @@ function ConversationItem({ conversation }: { conversation: Conversation }) {
         >
             <Card withBorder padding="sm" radius="md">
                 <Group wrap="nowrap">
-                    <Avatar src={avatarUrl} alt={otherPerson.name} radius="xl" />
+                    <UserAvatar image={otherPerson.image} alt={otherPerson.name} radius="xl" />
                     <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
                         <Group justify="space-between" wrap="nowrap">
                             <Text fw={600} size="sm">{otherPerson.name}</Text>

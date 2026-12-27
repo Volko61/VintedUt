@@ -1,4 +1,6 @@
-import { Avatar, Group, Rating, Stack, Text } from "@mantine/core";
+import { Group, Rating, Stack, Text } from "@mantine/core";
+
+import { UserAvatar } from "./UserAvatar";
 
 type ProfileHeaderProps = {
   name?: string | null;
@@ -18,7 +20,7 @@ export function ProfileHeader({
 }: ProfileHeaderProps) {
   return (
     <Group gap="md">
-      <Avatar src={image} radius="xl" size="lg" />
+      <UserAvatar image={image} radius="xl" size="lg" />
       <Stack gap={2}>
         <Text fw={600} size="lg">
           {name ?? "Anonyme"}

@@ -27,8 +27,15 @@ function SettingsPage() {
       <Card withBorder padding="md" radius="md">
         <form
           onSubmit={form.onSubmit(async (values) => {
-            await updateMe({ name: values.name.trim() || undefined });
-            notifications.show({ color: "green", message: "Profil mis à jour" });
+            try {
+              await updateMe({ name: values.name.trim() || undefined });
+              notifications.show({ color: "green", message: "Profil mis à jour" });
+            } catch (error) {
+              notifications.show({
+                color: "red",
+                message: error instanceof Error ? error.message : String(error),
+              });
+            }
           })}
         >
           <Stack gap="sm">
@@ -39,7 +46,9 @@ function SettingsPage() {
               defaultValue={me.name ?? ""}
               {...form.getInputProps("name")}
             />
-            <Button type="submit">Enregistrer</Button>
+            <Button type="submit" loading={form.submitting}>
+              Enregistrer
+            </Button>
           </Stack>
         </form>
       </Card>

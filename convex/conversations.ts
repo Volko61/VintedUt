@@ -36,6 +36,7 @@ export const get = query({
       .withIndex("by_conversation", (q) =>
         q.eq("conversationId", args.conversationId),
       )
+      .order("desc")
       .paginate(args.paginationOpts);
     if (messages == null) throw Error(`Cannot find the messages for conversation ${args.conversationId}`)
 

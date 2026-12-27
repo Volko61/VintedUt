@@ -1,5 +1,5 @@
-import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router";
-import { Stack } from "@mantine/core";
+import { createFileRoute, Outlet, useMatch } from "@tanstack/react-router";
+import { Center, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../../convex/_generated/api";
@@ -22,24 +22,24 @@ function MessagesPage() {
   );
 
   if (inConversation) {
-    return (
-      <>
-        <Link to="/messages">← {t("nav.messages")}</Link>
-        <Outlet />
-      </>
-    );
+    return <Outlet />;
   }
 
   return (
-    <>
-      <Stack gap="sm">
-        {getMine.map((conversation) => {
-          return (
+    <Stack gap="md" maw={720} mx="auto" w="100%">
+      <Title order={2}>{t("nav.messages")}</Title>
+      {getMine.length === 0 ? (
+        <Center py="xl">
+          <Text c="dimmed">Aucune conversation pour le moment.</Text>
+        </Center>
+      ) : (
+        <Stack gap="sm">
+          {getMine.map((conversation) => (
             <ConversationItem key={conversation._id} conversation={conversation} />
-          );
-        })}
-      </Stack>
+          ))}
+        </Stack>
+      )}
       <Outlet />
-    </>
+    </Stack>
   );
 }
